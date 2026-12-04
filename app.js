@@ -52,7 +52,7 @@
     mapFound: new Set(loadJson('dqm4:mapFound', [])),
     activeTab: 'home',
     // Tree state
-    treeTargetId: 317,
+    treeTargetId: 1,
     treeDepthMode: 'scout', // '2' | 'scout' | 'all'
     treeExpandOverrides: new Map(),
     treeRecipeChoice: new Map(),
@@ -215,12 +215,12 @@
 
   function applySavedPrefs() {
     const saved = localStorage.getItem('dqm4:theme');
-    if (saved === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.getElementById('toggleTheme').textContent = '深色模式';
-    } else {
+    if (saved === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
       document.getElementById('toggleTheme').textContent = '淺色模式';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.getElementById('toggleTheme').textContent = '深色模式';
     }
     if (localStorage.getItem('dqm4:bilingual') === '1') {
       document.body.classList.add('show-bilingual');
@@ -1083,6 +1083,7 @@
     const hdr = document.getElementById('treeTargetHeader');
     hdr.innerHTML = `
       <div class="target-left">
+        <span class="num-pill">#${m.dex || m.id}</span>
         <img src="${esc(imgProxy(m.icon))}" alt="${esc(m.name)}">
         <div>
           <strong style="font-size:17px;">${esc(m.name)} <span class="bilingual-sub">${esc(m.en)}</span></strong>
@@ -1552,29 +1553,69 @@
     });
   }
 
-  function showCalcDropdown(raw, menuEl, onPick) {
+  function showCalcDropdown(raw, menuEl, onPick, activeFamilyKey = null) {
     const q = raw.trim().toLowerCase();
+    if (!q && activeFamilyKey) {
+      const fam = state.db.taxonomy.families.find((f) => f.key === activeFamilyKey);
+      const famMons = state.db.monsters.filter((m) => m.family === activeFamilyKey);
+      let html = `
+        <div class="sd-row sd-back-row" data-calc-back="1" style="font-weight:700;border-bottom:1px solid var(--border);cursor:pointer;">
+          <div class="sd-left">← 返回系統列表</div>
+        </div>`;
+      if (fam) {
+        html += `
+          <div class="sd-row" data-pick-type="family" data-pick-val="${esc(fam.key)}" style="border-bottom:1px solid var(--border);">
+            <div class="sd-left"><img src="${esc(imgProxy(fam.icon))}" alt=""><div class="sd-title">選擇整個「${esc(fam.label)}」</div></div>
+          </div>`;
+      }
+      html += `<div class="sd-group-title">${esc(fam ? fam.label : activeFamilyKey)} 怪物 (${famMons.length})</div>` + famMons.map((m) => `
+        <div class="sd-row" data-pick-type="monster" data-pick-val="${m.id}">
+          <div class="sd-left"><span class="num-pill">#${m.dex || m.id}</span><img src="${esc(imgProxy(m.icon))}" alt=""><div><div class="sd-title">${esc(m.name)}</div><div class="sd-meta">${esc(m.rank)}級 · ${esc(m.familyZh)}</div></div></div>
+        </div>`).join('');
+      menuEl.innerHTML = html;
+      menuEl.hidden = false;
+      menuEl.scrollTop = 0;
+      menuEl.querySelector('[data-calc-back]')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showCalcDropdown(raw, menuEl, onPick, null);
+      });
+      menuEl.querySelectorAll('[data-pick-type]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const tp = row.dataset.pickType;
+          const val = tp === 'monster' ? Number(row.dataset.pickVal) : row.dataset.pickVal;
+          onPick({ type: tp, value: val });
+        });
+      });
+      return;
+    }
+
     const famHits = state.db.taxonomy.families.filter((f) => !q || f.label.includes(q) || f.key.includes(q));
-    const monHits = (q
-      ? state.db.monsters.filter((m) => m.name.toLowerCase().includes(q) || m.en.toLowerCase().includes(q))
-      : state.db.monsters.slice(0, 12)
-    ).slice(0, 16);
+    const monHits = q
+      ? state.db.monsters.filter((m) => m.name.toLowerCase().includes(q) || m.en.toLowerCase().includes(q)).slice(0, 16)
+      : [];
 
     let html = '';
     if (famHits.length) {
       html += '<div class="sd-group-title">系統（Family）</div>' + famHits.map((f) => `
-        <div class="sd-row" data-pick-type="family" data-pick-val="${esc(f.key)}">
+        <div class="sd-row" data-drill-family="${esc(f.key)}">
           <div class="sd-left"><img src="${esc(imgProxy(f.icon))}" alt=""><div class="sd-title">${esc(f.label)}</div></div>
         </div>`).join('');
     }
     if (monHits.length) {
       html += '<div class="sd-group-title">指定怪物</div>' + monHits.map((m) => `
         <div class="sd-row" data-pick-type="monster" data-pick-val="${m.id}">
-          <div class="sd-left"><img src="${esc(imgProxy(m.icon))}" alt=""><div><div class="sd-title">${esc(m.name)}</div><div class="sd-meta">${esc(m.rank)}級 · ${esc(m.familyZh)}</div></div></div>
+          <div class="sd-left"><span class="num-pill">#${m.dex || m.id}</span><img src="${esc(imgProxy(m.icon))}" alt=""><div><div class="sd-title">${esc(m.name)}</div><div class="sd-meta">${esc(m.rank)}級 · ${esc(m.familyZh)}</div></div></div>
         </div>`).join('');
     }
     menuEl.innerHTML = html;
     menuEl.hidden = false;
+    menuEl.scrollTop = 0;
+    menuEl.querySelectorAll('[data-drill-family]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showCalcDropdown('', menuEl, onPick, row.dataset.drillFamily);
+      });
+    });
     menuEl.querySelectorAll('[data-pick-type]').forEach((row) => {
       row.addEventListener('click', () => {
         const tp = row.dataset.pickType;
@@ -1591,7 +1632,7 @@
         return `<span class="num-pill">已選系統：${esc(f ? f.label : p.value)}</span>`;
       }
       const m = state.monById.get(p.value);
-      return m ? `<span class="mon-chip-link"><img src="${esc(imgProxy(m.icon))}" alt="">${esc(m.name)} (${esc(m.rank)}級 · ${esc(m.familyZh)})</span>` : '';
+      return m ? `<span class="mon-chip-link"><span class="num-pill">#${m.dex || m.id}</span><img src="${esc(imgProxy(m.icon))}" alt="">${esc(m.name)} (${esc(m.rank)}級 · ${esc(m.familyZh)})</span>` : '';
     }
     document.getElementById('calcP1Chosen').innerHTML = formatPick(state.calcP1);
     document.getElementById('calcP2Chosen').innerHTML = formatPick(state.calcP2);
@@ -1679,6 +1720,7 @@
     return `
       <div class="calc-card">
         <div class="mon-id-cell">
+          <span class="num-pill">#${m.dex || m.id}</span>
           <img src="${esc(imgProxy(m.icon))}" alt="">
           <div>
             <strong>${esc(m.name)}</strong> <span class="mon-submeta">${esc(m.rank)}級 · ${esc(m.familyZh)}</span>
@@ -1763,6 +1805,7 @@
       return `
         <div class="mon-row">
           <div class="mon-id-cell">
+            <span class="num-pill">#${m.dex || m.id}</span>
             <img src="${esc(imgProxy(m.icon))}" alt="${esc(m.name)}" loading="lazy">
             <div style="min-width:0;">
               <button class="mon-name-btn" data-open-mon="${m.id}" type="button">${esc(m.name)} <span class="bilingual-sub">${esc(m.en)}</span></button>
@@ -1860,6 +1903,7 @@
     body.innerHTML = `
       <div class="target-summary" style="margin:0;">
         <div class="target-left">
+          <span class="num-pill">#${m.dex || m.id}</span>
           <img src="${esc(imgProxy(m.icon))}" alt="${esc(m.name)}">
           <div>
             <strong style="font-size:18px;">${esc(m.name)} <span style="font-size:13px;color:var(--muted);">${esc(m.en)}</span></strong>
@@ -2956,6 +3000,7 @@
 
     document.getElementById('mapMonSummary').innerHTML = `
       <div class="target-left">
+        <span class="num-pill">#${m.dex || m.id}</span>
         <img src="${esc(imgProxy(m.icon))}" alt="${esc(m.name)}">
         <div>
           <strong style="font-size:17px;">${esc(monsterNumLabel(m))} ${esc(m.name)} <span class="bilingual-sub">${esc(m.en)}</span></strong>
@@ -3426,6 +3471,30 @@
     });
   }
 
+  const guideHtmlCache = new Map();
+  const guideHtmlInflight = new Map();
+
+  function fetchGuideHtml(artHref) {
+    if (guideHtmlCache.has(artHref)) return Promise.resolve(guideHtmlCache.get(artHref));
+    if (guideHtmlInflight.has(artHref)) return guideHtmlInflight.get(artHref);
+    const p = fetch(artHref)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((htmlText) => {
+        guideHtmlCache.set(artHref, htmlText);
+        guideHtmlInflight.delete(artHref);
+        return htmlText;
+      })
+      .catch((err) => {
+        guideHtmlInflight.delete(artHref);
+        throw err;
+      });
+    guideHtmlInflight.set(artHref, p);
+    return p;
+  }
+
   async function openGuideReader(guide, pushHistory = true) {
     if (!guide || !guide.url) return;
     const modal = document.getElementById('guideReaderModal');
@@ -3458,9 +3527,7 @@
     if (state.activeTab === 'guides') renderGuideRecentStrip();
 
     try {
-      const res = await fetch(artHref);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const htmlText = await res.text();
+      const htmlText = await fetchGuideHtml(artHref);
       const doc = new DOMParser().parseFromString(htmlText, 'text/html');
       const sourceText = guide.url.includes('game8') ? 'Game8.jp · 自動繁中翻譯' : 'GameWith.ai · 繁體中文';
       const orig = doc.querySelector('.orig-title')?.textContent || guide.titleJa || '';
@@ -3485,6 +3552,7 @@
         </div>`;
 
       const articleEl = bodyEl.querySelector('.guide-article-body');
+      articleEl?.querySelectorAll('img:not([loading])').forEach((img) => { img.loading = 'lazy'; });
       const { updatedAt, toc } = enhanceGuideArticleDom(articleEl);
       const metaRow = document.getElementById('guideArtMetaRow');
       if (updatedAt && metaRow) {

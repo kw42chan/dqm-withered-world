@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "cache/{dqm4_db,translations}.json"
+    }
+  },
+  "rewrites": [
+    { "source": "/article", "destination": "/api/index?__route=article" },
+    { "source": "/img", "destination": "/api/index?__route=img" },
+    { "source": "/api/db", "destination": "/api/index?__route=db" },
+    { "source": "/favicon.ico", "destination": "/api/index?__route=favicon" }
+  ]
+}

@@ -1,0 +1,10 @@
+# Runtime proxy/fetch caches (regenerated automatically by server.py)
+cache/images/
+cache/pages/
+cache/extra/
+cache/articles/
+
+# Local tooling / Python bytecode
+__pycache__/
+*.pyc
+.taste-skill/

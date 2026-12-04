@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <title>勇者鬥惡龍 怪物仙境4：枯木國的碧安卡與芙蘿拉｜繁體中文攻略百科</title>
+  <meta name="description" content="整合 GameWith 完整資料庫與 Game8 視覺化配種樹、主線推進表與階段推薦的 DQM4 繁體中文無廣告攻略百科。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://assets.gamewith.ai" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<!-- tasteskill 2.5 deal: gaming | palette black-crimson (#0a0a0a / #151515 / #efefef / #b11226) | type outfit (Outfit + DM Mono + Noto Sans TC) | hero film (cinema frame) | radius soft | moment cursor-spotlight -->
+<body>
+  <a class="skip-link" href="#mainContent">跳至主要內容</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" data-nav="home">
+        <img class="brand-icon" src="https://gamewith.ai/icons/dragon-quest-monsters-the-withered-world.png?v=315b9091" alt="DQM4 圖示" referrerpolicy="no-referrer">
+        <span class="brand-text">
+          <span class="brand-title">DQM4 枯木國攻略百科</span>
+          <span class="brand-sub">GameWith 資料庫 × Game8 配種樹整合版</span>
+        </span>
+      </a>
+
+      <div class="global-search" id="globalSearchWrap">
+        <input id="globalSearchInput" type="search" placeholder="全站搜尋怪物、技能樹、特技、特性、道具或攻略 (按 / 聚焦)..." autocomplete="off" aria-label="全站搜尋">
+        <span class="search-kbd" aria-hidden="true">/</span>
+        <div id="globalSearchMenu" class="search-dropdown" role="listbox" hidden></div>
+      </div>
+
+      <div class="top-controls">
+        <button id="toggleBilingual" class="btn btn-sm" type="button" title="顯示英文／日文原名">雙語原文</button>
+        <button id="toggleTheme" class="btn btn-sm" type="button" title="切換深色或淺色介面">淺色模式</button>
+        <button id="openOwnedBtn" class="btn btn-sm btn-outline" type="button">已持有 <span id="ownedCountBadge" class="num-pill">0</span></button>
+      </div>
+    </div>
+
+    <nav class="subnav" aria-label="主要功能區">
+      <div class="subnav-inner" id="mainTabs">
+        <button class="tab-btn active" data-tab="home" type="button">總覽首頁</button>
+        <button class="tab-btn" data-tab="tree" type="button">配種樹與計算機</button>
+        <button class="tab-btn" data-tab="monsters" type="button">怪物圖鑑 (580)</button>
+        <button class="tab-btn" data-tab="tiers" type="button">強度排行與能力</button>
+        <button class="tab-btn" data-tab="codex" type="button">技能・特技・特性・道具</button>
+        <button class="tab-btn" data-tab="map" type="button">互動地圖 (36)</button>
+        <button class="tab-btn" data-tab="guides" type="button">攻略指南庫</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainContent" class="main-wrap">
+    <div id="loadingBanner" class="loading-banner">正在載入 580 隻怪物與 850 筆配種資料庫...</div>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="hero-cinema" data-enter>
+        <div class="hero-cinema-frame">
+          <img class="hero-cinema-img" src="https://assets.gamewith.ai/dragon-quest-monsters-the-withered-world/1796356126200-923/images/top/key-art.webp" alt="勇者鬥惡龍 怪物仙境4：枯木國的碧安卡與芙蘿拉 主視覺" loading="eager" referrerpolicy="no-referrer">
+          <div class="hero-cinema-panel">
+            <div class="kicker">DQM4 · 枯木國的碧安卡與芙蘿拉</div>
+            <h1>勇者鬥惡龍 怪物仙境4 繁體中文攻略百科</h1>
+            <p class="hero-lead">
+              整合 580 隻怪物圖鑑、850 筆配種路線樹、36 張全收集互動地圖與 6 大地區主線流程，零廣告即時查詢。
+            </p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-go-tab="tree">
+                開啟互動配種樹
+                <svg class="m-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="btn" type="button" data-go-tab="monsters">瀏覽 580 隻怪物圖鑑</button>
+            </div>
+          </div>
+        </div>
+        <div class="stat-strip" id="homeStatStrip"></div>
+      </div>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>精選速查重點（Pickup）</h2>
+          <span class="block-sub">整合 Game8 與 GameWith 最常用功能，一鍵直達</span>
+        </div>
+        <div class="pickup-grid">
+          <button class="pickup-card" type="button" data-go-tab="tree">
+            <span class="pickup-tag">核心工具</span>
+            <strong>互動配種樹＆基礎素材清單</strong>
+            <span>展開至原野可馴服怪，勾選「已持有」自動剪枝與統計剩餘素材。</span>
+          </button>
+          <button class="pickup-card" type="button" data-go-tab="tree" data-sub="calc">
+            <span class="pickup-tag">配合模擬</span>
+            <strong>雙親配合計算機（含階級檢查）</strong>
+            <span>輸入親代怪物或系統，立即顯示特殊配種與系統配種結果及階級條件診斷。</span>
+          </button>
+          <button class="pickup-card" type="button" data-go-tab="tiers" data-sub="story">
+            <span class="pickup-tag">開荒推薦</span>
+            <strong>序盤／中盤／終盤／破關最強隊伍</strong>
+            <span>依劇情進度挑選性價比最高的主力與替補怪物，附實戰推薦配置。</span>
+          </button>
+          <button class="pickup-card" type="button" data-go-tab="tiers" data-sub="stats">
+            <span class="pickup-tag">數值理論</span>
+            <strong>能力值排行＆ 5 項實戰 Buff 模擬</strong>
+            <span>一鍵切換系統加成、閃閃發光、能力提升4與+110飾品計算最終上限。</span>
+          </button>
+          <button class="pickup-card" type="button" data-go-tab="map">
+            <span class="pickup-tag">全收集</span>
+            <strong>36 區互動地圖（1,471 標記）</strong>
+            <span>追縱寶箱、生命樹之花／之根、小徽章與強敵位置，進度自動存於瀏覽器。</span>
+          </button>
+          <button class="pickup-card" type="button" data-go-tab="guides">
+            <span class="pickup-tag">雙站攻略</span>
+            <strong>162 篇繁中指南 ＋ Game8 日文翻譯</strong>
+            <span>主線章節、頭目對策、鬥技場、能力種子與 DLC 攻略於無廣告閱讀器開啟。</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>主線劇情推進時間軸（全 6 大地區）</h2>
+          <span class="block-sub">主線通關約 30 小時，含鬥技場階級、推薦頭目等級與關鍵解鎖要素</span>
+        </div>
+        <div id="storyRoadmapWrap" class="roadmap-list"></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>主角選擇差異（碧安卡／芙蘿拉／狄波拉）</h2>
+          <span class="block-sub">來自 Game8 新手攻略對照</span>
+        </div>
+        <div id="protagonistGrid" class="three-col-grid"></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>依系統與階級快速瀏覽圖鑑</h2>
+        </div>
+        <div id="homeTaxonomyGrid" class="taxonomy-quick"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2: BREEDING TREE & CALCULATOR -->
+    <section id="tab-tree" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="seg-group" role="tablist" aria-label="配種工具模式">
+          <button class="seg-btn active" data-tree-mode="route" type="button">視覺化配種樹＆路線</button>
+          <button class="seg-btn" data-tree-mode="calc" type="button">雙親配合計算機</button>
+        </div>
+        <div id="wishlistStrip" class="wishlist-strip"></div>
+      </div>
+
+      <!-- MODE A: VERTICAL TREE VIEW -->
+      <div id="treeRouteView">
+        <div class="tree-control-bar">
+          <div class="synth-picker" id="treeMonsterPicker">
+            <span class="field-lbl">選擇目標怪物（點擊下拉或輸入編號／名稱）</span>
+            <button id="treePickerTrigger" class="synth-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="synth-trigger-main" id="treePickerLabel">載入中...</span>
+              <span class="picker-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="treePickerMenu" class="picker-menu" role="listbox" hidden>
+              <div class="picker-search-wrap">
+                <input id="treeMonsterSearch" class="picker-search" type="search" placeholder="搜尋怪物中文／英文名或編號（共 580 隻）..." autocomplete="off">
+              </div>
+              <div id="treeMonsterResults" class="picker-list"></div>
+            </div>
+          </div>
+          <div class="tree-actions-bar">
+            <button id="treeExpand2Btn" class="btn btn-sm" type="button">顯示至祖父母 (2層)</button>
+            <button id="treeExpandScoutBtn" class="btn btn-sm btn-primary" type="button">展開至原野可馴服</button>
+            <button id="treeExpandAllBtn" class="btn btn-sm" type="button">全部展開</button>
+            <button id="treeCollapseAllBtn" class="btn btn-sm" type="button">全部收合</button>
+            <button id="treeShareBtn" class="btn btn-sm" type="button">複製路線連結</button>
+          </div>
+        </div>
+
+        <div id="treeTargetHeader" class="target-summary"></div>
+
+        <div class="tree-view-shell">
+          <div class="tree-view-bar">
+            <span class="mon-submeta">點擊節點左側 ▾／▸ 可展開或收合親代樹；點擊怪物名稱可查看詳細資料</span>
+            <span class="tv-legend">
+              <span class="st-tag st-tag-special">特殊配種</span>
+              <span class="st-tag st-tag-quad">4體配種</span>
+              <span class="st-tag st-tag-family">系統配種</span>
+              <span class="st-tag st-tag-base">可野外馴服</span>
+              <span class="st-tag st-tag-owned">已持有（自動剪枝）</span>
+            </span>
+          </div>
+          <div id="synthTreeRoot" class="synth-tree-root"></div>
+        </div>
+
+        <div class="tree-lower-stack">
+          <div class="panel-box">
+            <div class="panel-head">
+              <h3>基礎素材與可馴服清單（含捕捉地點與合成方法）</h3>
+              <span id="checklistProgress" class="num-pill">0 / 0</span>
+            </div>
+            <p class="panel-note">勾選「已持有」會同步剪枝上方配種樹分支；點擊地圖縮圖可放大查看出沒位置，再點一次即可關閉。</p>
+            <div id="tameableChecklist" class="checklist-body"></div>
+          </div>
+          <div class="panel-box">
+            <div class="panel-head">
+              <h3>反向配種：用此怪物可配出的上位怪物</h3>
+              <span id="reverseCount" class="num-pill">0</span>
+            </div>
+            <div id="reverseSynthList" class="reverse-body reverse-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B: 2-PARENT CALCULATOR -->
+      <div id="treeCalcView" hidden>
+        <div class="calc-inputs-bar">
+          <div class="picker-wrap">
+            <label for="calcP1Input" class="field-lbl">親代 1（怪物或系統）</label>
+            <input id="calcP1Input" type="search" placeholder="搜尋親代 1 名稱或系統..." autocomplete="off">
+            <div id="calcP1Menu" class="search-dropdown" hidden></div>
+            <div id="calcP1Chosen" class="chosen-chip"></div>
+          </div>
+          <button id="calcSwapBtn" class="btn swap-btn" type="button" title="交換親代 1 與親代 2">⇄ 交換</button>
+          <div class="picker-wrap">
+            <label for="calcP2Input" class="field-lbl">親代 2（怪物或系統）</label>
+            <input id="calcP2Input" type="search" placeholder="搜尋親代 2 名稱或系統..." autocomplete="off">
+            <div id="calcP2Menu" class="search-dropdown" hidden></div>
+            <div id="calcP2Chosen" class="chosen-chip"></div>
+          </div>
+        </div>
+        <div id="calcResultsWrap" class="calc-results"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MONSTERS (580) -->
+    <section id="tab-monsters" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="mon-search-row">
+          <input id="monSearchInput" type="search" placeholder="篩選怪物名稱、英文名、技能樹或特性..." autocomplete="off">
+          <button id="monToggleFilters" class="btn btn-sm" type="button" aria-expanded="false">進階篩選 ▾</button>
+          <button id="monResetFilters" class="btn btn-sm" type="button">重設</button>
+        </div>
+        <div class="mon-view-row">
+          <select id="monSortSelect" class="select-ctrl" aria-label="排序方式">
+            <option value="id">排序：預設編號</option>
+            <option value="dex">排序：圖鑑 No.</option>
+            <option value="rank">排序：階級 (X→G)</option>
+            <option value="total">排序：能力總合</option>
+            <option value="hp">排序：HP</option>
+            <option value="mp">排序：MP</option>
+            <option value="atk">排序：攻擊力</option>
+            <option value="def">排序：守備力</option>
+            <option value="agl">排序：速度</option>
+            <option value="wis">排序：智力</option>
+          </select>
+          <div class="seg-group" id="monDisplayModes">
+            <button class="seg-btn active" data-view="acq" type="button">取得／配種</button>
+            <button class="seg-btn" data-view="stats" type="button">能力值</button>
+            <button class="seg-btn" data-view="traits" type="button">特性／技能</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="monFilterDrawer" class="filter-drawer" hidden>
+        <div class="filter-group">
+          <span class="filter-lbl">系統</span>
+          <div id="monFamilyChips" class="chip-row"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-lbl">階級</span>
+          <div id="monRankChips" class="chip-row"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-lbl">取得方式</span>
+          <div id="monAcqChips" class="chip-row">
+            <button class="chip-btn active" data-acq="all" type="button">全部</button>
+            <button class="chip-btn" data-acq="c" type="button">原野馴服</button>
+            <button class="chip-btn" data-acq="f" type="button">系統配種</button>
+            <button class="chip-btn" data-acq="s" type="button">特殊配種</button>
+            <button class="chip-btn" data-acq="q" type="button">4體配種</button>
+          </div>
+        </div>
+        <div class="filter-group two-col-filters">
+          <label class="inline-field">
+            <span>出現地區</span>
+            <select id="monAreaSelect" class="select-ctrl">
+              <option value="">全部地區</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>持有狀態</span>
+            <select id="monOwnedSelect" class="select-ctrl">
+              <option value="all">顯示全部</option>
+              <option value="owned">僅顯示已持有</option>
+              <option value="unowned">僅顯示未持有</option>
+            </select>
+          </label>
+          <label class="inline-check">
+            <input id="monIncludeLargeTraits" type="checkbox" checked>
+            <span>搜尋特性時包含 L 尺寸追加特性</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="results-meta">
+        <span id="monResultCount">顯示 0 / 580 隻</span>
+        <div id="monActiveChips" class="active-filter-chips"></div>
+      </div>
+      <div id="monGrid" class="mon-list"></div>
+      <div id="monPagination" class="pagination-bar"></div>
+    </section>
+
+    <!-- TAB 4: TIER LISTS & STAT RANKING -->
+    <section id="tab-tiers" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="seg-group" id="tierSubTabs">
+          <button class="seg-btn active" data-tier-tab="story" type="button">劇情階段推薦（序～破關）</button>
+          <button class="seg-btn" data-tier-tab="meta" type="button">全怪物強度榜 (S/A/B)</button>
+          <button class="seg-btn" data-tier-tab="stats" type="button">能力值排行＆ Buff 模擬</button>
+        </div>
+      </div>
+
+      <div id="tier-story-view"></div>
+      <div id="tier-meta-view" hidden></div>
+      <div id="tier-stats-view" hidden></div>
+    </section>
+
+    <!-- TAB 5: CODEX (TALENTS / ABILITIES / TRAITS / ITEMS) -->
+    <section id="tab-codex" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="seg-group" id="codexSubTabs">
+          <button class="seg-btn active" data-codex="talents" type="button">技能樹 (317)</button>
+          <button class="seg-btn" data-codex="abilities" type="button">特技與咒文 (225)</button>
+          <button class="seg-btn" data-codex="traits" type="button">特性 (225)</button>
+          <button class="seg-btn" data-codex="items" type="button">道具與飾品 (209)</button>
+        </div>
+        <div class="codex-controls-right">
+          <div class="synth-picker codex-picker" id="codexPicker">
+            <button id="codexPickerTrigger" class="synth-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="synth-trigger-main" id="codexPickerLabel">快速跳轉或搜尋技能樹...</span>
+              <span class="picker-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="codexPickerMenu" class="picker-menu" role="listbox" hidden>
+              <div class="picker-search-wrap">
+                <input id="codexPickerSearch" class="picker-search" type="search" placeholder="輸入名稱或效果快速篩選..." autocomplete="off">
+              </div>
+              <div id="codexPickerList" class="picker-list"></div>
+            </div>
+          </div>
+          <input id="codexSearchInput" type="search" class="codex-search" placeholder="即時篩選列表（名稱／效果）..." autocomplete="off">
+        </div>
+      </div>
+      <div id="codexFilters" class="codex-filters"></div>
+      <div class="results-meta">
+        <span id="codexResultCount">載入中...</span>
+        <span class="mon-submeta">點擊任一卡片或列表列查看完整習得怪物與詳細資料</span>
+      </div>
+      <div id="codexBody"></div>
+      <div id="codexPagination" class="pagination-bar"></div>
+    </section>
+
+    <!-- TAB 6: INTERACTIVE MAP (36) -->
+    <section id="tab-map" class="tab-panel">
+      <div class="section-toolbar">
+        <div class="seg-group" id="mapModeTabs" role="tablist" aria-label="地圖搜尋模式">
+          <button class="seg-btn active" data-map-mode="area" type="button">1. 區域地圖（GameWith 全要素＋怪物）</button>
+          <button class="seg-btn" data-map-mode="monster" type="button">2. 怪物搜尋（依怪物查出沒地圖）</button>
+          <button class="seg-btn" data-map-mode="game8" type="button">3. Game8 實景地圖（17區＋實地截圖）</button>
+        </div>
+        <div class="map-progress-row" id="mapAreaProgressWrap">
+          <span id="mapProgressText" class="num-pill">已找到 0 / 0</span>
+          <label class="inline-check">
+            <input id="mapHideFound" type="checkbox">
+            <span>隱藏已找到</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- MODE 1: AREA MAP -->
+      <div id="mapAreaView">
+        <div class="map-header-bar">
+          <div class="map-select-row">
+            <label for="mapAreaSelect" class="field-lbl" style="margin:0;">選擇區域地圖</label>
+            <select id="mapAreaSelect" class="select-ctrl"></select>
+          </div>
+          <div class="map-zoom-bar">
+            <span class="mon-submeta">縮放比例</span>
+            <button id="mapZoomOutBtn" class="btn btn-xs" type="button" aria-label="縮小地圖">－</button>
+            <input id="mapZoomSlider" class="map-zoom-slider" type="range" min="0" max="3.5" step="0.1" value="1" aria-label="地圖縮放拉桿">
+            <button id="mapZoomInBtn" class="btn btn-xs" type="button" aria-label="放大地圖">＋</button>
+            <span id="mapZoomReadout" class="num-pill">100%</span>
+            <button id="mapZoomResetBtn" class="btn btn-xs" type="button">重設</button>
+          </div>
+          <div class="map-progress-row">
+            <button id="mapBgCycleBtn" class="btn btn-xs btn-primary" type="button" title="切換地圖底圖來源（Game8 高清／GameWith 原生／HD AI）">底圖：Game8 高清</button>
+            <button id="mapShowAllTypes" class="btn btn-xs" type="button">全部顯示</button>
+            <button id="mapHideAllTypes" class="btn btn-xs" type="button">全部隱藏</button>
+          </div>
+        </div>
+
+        <div id="mapTypeToggles" class="map-type-bar"></div>
+
+        <div class="map-workspace">
+          <div id="leafletMap" class="leaflet-box"></div>
+          <aside id="mapPinPanel" class="map-pin-panel">
+            <div class="empty-state">點擊地圖上的標記查看詳細掉落／位置說明並標記為「已找到」。</div>
+          </aside>
+        </div>
+
+        <div class="panel-box" style="margin-top:18px;">
+          <div class="panel-head">
+            <h3 id="mapMonstersHeading">本區域出現怪物一覽</h3>
+            <span id="mapMonstersCount" class="num-pill">0 隻</span>
+          </div>
+          <p class="panel-note">點擊「在地圖定位」會將上方地圖直接縮放至該怪物的實際出沒點。</p>
+          <div id="mapMonstersTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- MODE 2: MONSTER LOCATION SEARCH -->
+      <div id="mapMonsterView" hidden>
+        <div class="tree-control-bar">
+          <div class="synth-picker" id="mapMonPicker">
+            <span class="field-lbl">選擇要查詢出沒地點的怪物（點擊下拉或輸入編號／名稱）</span>
+            <button id="mapMonPickerTrigger" class="synth-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="synth-trigger-main" id="mapMonPickerLabel">選擇怪物...</span>
+              <span class="picker-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="mapMonPickerMenu" class="picker-menu" role="listbox" hidden>
+              <div class="picker-search-wrap">
+                <input id="mapMonPickerSearch" class="picker-search" type="search" placeholder="輸入怪物編號或中文／英文名..." autocomplete="off">
+              </div>
+              <div id="mapMonPickerList" class="picker-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mapMonSummary" class="target-summary"></div>
+        <div id="mapMonResults" class="map-mon-results"></div>
+      </div>
+
+      <!-- MODE 3: GAME8.CO HD INTERACTIVE MAP (17 AREAS + IN-GAME SCREENSHOTS) -->
+      <div id="mapGame8View" hidden>
+        <div class="map-header-bar">
+          <div class="map-select-row">
+            <label for="g8MapAreaSelect" class="field-lbl" style="margin:0;">選擇 Game8 區域地圖（17 區）</label>
+            <select id="g8MapAreaSelect" class="select-ctrl"></select>
+          </div>
+          <div class="map-zoom-bar">
+            <span class="mon-submeta">縮放比例</span>
+            <button id="g8ZoomOutBtn" class="btn btn-xs" type="button" aria-label="縮小">－</button>
+            <input id="g8ZoomSlider" class="map-zoom-slider" type="range" min="0" max="3.5" step="0.1" value="1" aria-label="Game8 地圖縮放">
+            <button id="g8ZoomInBtn" class="btn btn-xs" type="button" aria-label="放大">＋</button>
+            <span id="g8ZoomReadout" class="num-pill">100%</span>
+            <button id="g8ZoomResetBtn" class="btn btn-xs" type="button">重設</button>
+          </div>
+          <div class="map-progress-row">
+            <button id="g8ShowAllBtn" class="btn btn-xs" type="button">全部顯示</button>
+            <button id="g8HideAllBtn" class="btn btn-xs" type="button">全部隱藏</button>
+          </div>
+        </div>
+
+        <div id="g8MapClassToggles" class="map-type-bar"></div>
+
+        <div class="map-workspace">
+          <div id="g8LeafletMap" class="leaflet-box"></div>
+          <aside id="g8PinPanel" class="map-pin-panel">
+            <div class="empty-state">點擊地圖上的標記可查看 Game8 實地遊戲截圖與取得說明，並標記為「已找到」。</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: GUIDES DIRECTORY -->
+    <section id="tab-guides" class="tab-panel">
+      <div class="guides-header-bar">
+        <div class="guides-title-block">
+          <h2 class="sec-h2" style="margin:0;">攻略指南庫</h2>
+          <span id="guidesCountBadge" class="num-pill">載入中...</span>
+        </div>
+        <div class="seg-group" id="guideSourceTabs">
+          <button class="seg-btn active" data-gsrc="all" type="button">全部攻略</button>
+          <button class="seg-btn" data-gsrc="gamewith" type="button">GameWith 繁中</button>
+          <button class="seg-btn" data-gsrc="game8" type="button">Game8 翻譯</button>
+          <button class="seg-btn" data-gsrc="saved" type="button">★ 已收藏 (0)</button>
+        </div>
+      </div>
+
+      <div class="guides-search-row">
+        <input id="guideSearchInput" type="search" class="codex-search" placeholder="搜尋攻略標題或關鍵字（例：小徽章、金屬史萊姆、頭目、艾斯塔克、DLC）..." autocomplete="off">
+        <button id="guideClearBtn" class="btn btn-sm" type="button" hidden>清除篩選</button>
+      </div>
+
+      <div id="guideCategoryBar" class="guides-cat-bar" role="tablist" aria-label="攻略主題分類"></div>
+      <div id="guideRecentStrip" class="guides-recent-strip" hidden></div>
+      <div id="guidesFeaturedWrap" class="guides-featured-wrap">
+        <div class="guides-subhead">
+          <h3>必看核心指南</h3>
+          <span class="mon-submeta">從主線、配種、頭目到練等的最短路徑</span>
+        </div>
+        <div id="guidesFeatured" class="guides-featured-grid"></div>
+      </div>
+
+      <div class="guides-subhead" style="margin-top:8px;">
+        <h3 id="guidesListHeading">全部攻略文章</h3>
+        <span id="guidesResultMeta" class="mon-submeta"></span>
+      </div>
+      <div id="guidesContainer" class="guides-grid"></div>
+      <div id="guidesPagination" class="pagination-bar"></div>
+    </section>
+  </main>
+
+  <!-- MONSTER DETAIL MODAL -->
+  <div id="monsterModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalMonsterTitle">
+    <div class="modal-panel">
+      <div class="modal-topbar">
+        <h2 id="modalMonsterTitle">怪物詳情</h2>
+        <button id="closeMonsterModal" class="btn btn-sm" type="button" aria-label="關閉視窗">關閉 ✕</button>
+      </div>
+      <div id="monsterModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- OWNED MONSTERS DRAWER MODAL -->
+  <div id="ownedModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ownedModalTitle">
+    <div class="modal-panel modal-sm">
+      <div class="modal-topbar">
+        <h2 id="ownedModalTitle">已持有怪物管理</h2>
+        <button id="closeOwnedModal" class="btn btn-sm" type="button" aria-label="關閉視窗">關閉 ✕</button>
+      </div>
+      <div id="ownedModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- CODEX DETAIL MODAL -->
+  <div id="codexModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="codexModalTitle">
+    <div class="modal-panel">
+      <div class="modal-topbar">
+        <h2 id="codexModalTitle">詳細資料</h2>
+        <button id="closeCodexModal" class="btn btn-sm" type="button" aria-label="關閉視窗">關閉 ✕</button>
+      </div>
+      <div id="codexModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- GUIDE IN-PAGE AD-FREE READER MODAL -->
+  <div id="guideReaderModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guideReaderTitle">
+    <div class="modal-panel guide-reader-panel">
+      <div class="modal-topbar guide-reader-topbar">
+        <div class="guide-reader-head-left">
+          <button id="guideReaderBackBtn" class="btn btn-xs" type="button" hidden>← 上一篇</button>
+          <h2 id="guideReaderTitle">攻略閱讀器</h2>
+        </div>
+        <div class="guide-reader-actions">
+          <button id="guideReaderOrigBtn" class="btn btn-xs" type="button">顯示原文</button>
+          <button id="guideReaderStarBtn" class="btn btn-xs" type="button">☆ 收藏</button>
+          <a id="guideReaderExtLink" class="btn btn-xs" href="#" target="_blank" rel="noopener">新分頁 ↗</a>
+          <button id="closeGuideReaderModal" class="btn btn-xs btn-primary" type="button" aria-label="關閉閱讀器">關閉 ✕</button>
+        </div>
+      </div>
+      <div class="guide-reader-progress-track" aria-hidden="true">
+        <div id="guideReaderProgress" class="guide-reader-progress-fill"></div>
+      </div>
+      <div id="guideReaderBody" class="modal-body guide-reader-body"></div>
+    </div>
+  </div>
+
+  <!-- MAP PREVIEW LIGHTBOX (CLICK TO CLOSE) -->
+  <div id="mapLightbox" class="map-lightbox" hidden role="dialog" aria-modal="true" aria-label="地圖位置預覽">
+    <div id="mapLightboxInner" class="map-lightbox-inner"></div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>DQM4《勇者鬥惡龍 怪物仙境4：枯木國的碧安卡與芙蘿拉》繁體中文攻略百科整合重構</span>
+      <span>資料來源：<a href="https://gamewith.ai/dragon-quest-monsters-the-withered-world/zh-hant" target="_blank" rel="noopener">GameWith.ai (繁體中文)</a> · <a href="https://game8.jp/dqm4" target="_blank" rel="noopener">Game8.jp (DQM4)</a></span>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/app.js"></script>
+</body>
+</html>

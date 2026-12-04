@@ -648,6 +648,8 @@ class DQM4Handler(SimpleHTTPRequestHandler):
             req_path = "/img"
         elif route_hint == "db":
             req_path = "/api/db"
+        elif route_hint == "monster-extra":
+            req_path = "/api/monster-extra"
         elif route_hint == "favicon":
             req_path = "/favicon.ico"
 

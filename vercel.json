@@ -10,6 +10,7 @@
     { "source": "/article", "destination": "/api/index?__route=article" },
     { "source": "/img", "destination": "/api/index?__route=img" },
     { "source": "/api/db", "destination": "/api/index?__route=db" },
+    { "source": "/api/monster-extra", "destination": "/api/index?__route=monster-extra" },
     { "source": "/favicon.ico", "destination": "/api/index?__route=favicon" }
   ]
 }

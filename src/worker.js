@@ -37,24 +37,52 @@ async function handleImg(url) {
   }
   const cache = caches.default;
   const cacheKey = new Request(url.toString(), { method: 'GET' });
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit;
+  try {
+    const hit = await cache.match(cacheKey);
+    if (hit) return hit;
+  } catch {}
 
-  const ref = imgUrl.includes('game8') ? 'https://game8.jp/' : 'https://gamewith.ai/';
-  const resp = await fetch(imgUrl, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-      Referer: ref,
-    },
-  });
-  if (!resp.ok) {
-    return new Response(`Image fetch failed: ${resp.status}`, { status: 502 });
+  const ref = imgUrl.includes('game8.co')
+    ? 'https://game8.co/'
+    : imgUrl.includes('game8')
+      ? 'https://game8.jp/'
+      : 'https://gamewith.ai/';
+
+  let resp = null;
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      resp = await fetch(imgUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          Referer: ref,
+        },
+        cf: {
+          cacheEverything: true,
+          cacheTtl: 604800,
+        },
+      });
+      if (resp.ok || (resp.status >= 400 && resp.status < 500 && resp.status !== 429)) {
+        break;
+      }
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (!resp || !resp.ok) {
+    const code = resp ? resp.status : String(lastErr?.message || 'network');
+    return new Response(`Image fetch failed: ${code}`, {
+      status: 502,
+      headers: { 'Cache-Control': 'no-store' },
+    });
   }
   const headers = new Headers();
   headers.set('Content-Type', resp.headers.get('Content-Type') || 'image/png');
   headers.set('Cache-Control', 'public, max-age=604800');
   const out = new Response(resp.body, { status: 200, headers });
-  await cache.put(cacheKey, out.clone());
+  try {
+    await cache.put(cacheKey, out.clone());
+  } catch {}
   return out;
 }
 
@@ -258,6 +286,39 @@ async function handleArticle(url) {
   return out;
 }
 
+let cachedGwBuild = null;
+let cachedGwBuildAt = 0;
+
+async function getLiveGameWithBuild() {
+  const now = Date.now();
+  if (cachedGwBuild && now - cachedGwBuildAt < 3600_000) {
+    return cachedGwBuild;
+  }
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch('https://gamewith.ai/dragon-quest-monsters-the-withered-world/zh-hant/map', {
+      signal: ctrl.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept-Language': 'zh-TW,zh;q=0.9',
+      },
+      cf: { cacheEverything: true, cacheTtl: 3600 },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const html = await res.text();
+      const m = html.match(/assets\.gamewith\.ai\/dragon-quest-monsters-the-withered-world\/(\d+-\d+)\//);
+      if (m && m[1]) {
+        cachedGwBuild = m[1];
+        cachedGwBuildAt = now;
+        return cachedGwBuild;
+      }
+    }
+  } catch {}
+  return cachedGwBuild;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -269,10 +330,19 @@ export default {
     if (p === '/api/db') {
       const assetReq = new Request(new URL('/cache/dqm4_db.json', url.origin).toString(), request);
       const res = await env.ASSETS.fetch(assetReq);
+      let bodyText = await res.text();
+      const liveBuild = await getLiveGameWithBuild();
+      if (liveBuild) {
+        bodyText = bodyText.replace(
+          /assets\.gamewith\.ai\/dragon-quest-monsters-the-withered-world\/\d+-\d+\//g,
+          `assets.gamewith.ai/dragon-quest-monsters-the-withered-world/${liveBuild}/`
+        );
+      }
       const headers = new Headers(res.headers);
       headers.set('Content-Type', 'application/json; charset=utf-8');
-      headers.set('Cache-Control', 'public, max-age=3600');
-      return new Response(res.body, { status: res.status, headers });
+      headers.set('Cache-Control', 'public, max-age=1800');
+      headers.delete('Content-Length');
+      return new Response(bodyText, { status: res.status, headers });
     }
     if (p === '/img') {
       return handleImg(url);

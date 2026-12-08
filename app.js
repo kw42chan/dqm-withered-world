@@ -2695,6 +2695,23 @@
         if (rd) rd.textContent = Math.round(Math.pow(2, z) * 100) + '%';
       };
       lm.on('zoom zoomend', syncZoomUi);
+      if (typeof ResizeObserver !== 'undefined') {
+        let wasEmpty = box.clientWidth === 0 || box.clientHeight === 0;
+        const ro = new ResizeObserver(() => {
+          const hasSize = box.clientWidth > 0 && box.clientHeight > 0;
+          if (!hasSize) {
+            wasEmpty = true;
+            return;
+          }
+          lm.invalidateSize({ animate: false });
+          if (wasEmpty) {
+            wasEmpty = false;
+            lm.fitBounds(bounds);
+            syncZoomUi();
+          }
+        });
+        ro.observe(box);
+      }
       state.leafletMap = lm;
       state.mapLayers.labels = L.layerGroup().addTo(lm);
       state.mapLayers.pins = L.layerGroup().addTo(lm);
@@ -2706,6 +2723,10 @@
     if (state.mapLayers.tiles) lm.removeLayer(state.mapLayers.tiles);
     if (state.mapLayers.hiTiles) lm.removeLayer(state.mapLayers.hiTiles);
     if (state.mapLayers.hd) lm.removeLayer(state.mapLayers.hd);
+    state.mapLayers.base = null;
+    state.mapLayers.tiles = null;
+    state.mapLayers.hiTiles = null;
+    state.mapLayers.hd = null;
 
     const g8Url = getGame8BgForMap(mapInfo.id);
     const hasHd = HD_MAPS.has(mapInfo.id);
@@ -2725,12 +2746,11 @@
         : '底圖：GameWith 原生';
     }
 
-    if (activeBg === 'game8' && g8Url) {
-      state.mapLayers.hd = L.imageOverlay(imgProxy(g8Url), bounds, { zIndex: 2 }).addTo(lm);
-    } else if (activeBg === 'hd' && hasHd) {
-      state.mapLayers.hd = L.imageOverlay(`/assets/maps-hd/${mapInfo.id}.webp`, bounds, { zIndex: 2 }).addTo(lm);
-    } else {
-      // Layer 0: Guaranteed z=0 base imageOverlay (instant fallback)
+    const mountGameWithLayers = () => {
+      if (state.mapLayers.base) lm.removeLayer(state.mapLayers.base);
+      if (state.mapLayers.tiles) lm.removeLayer(state.mapLayers.tiles);
+      if (state.mapLayers.hiTiles) lm.removeLayer(state.mapLayers.hiTiles);
+
       const baseUrl = mapInfo.tileTemplate.replace('{z}', '0').replace('{x}', '0').replace('{y}', '0');
       state.mapLayers.base = L.imageOverlay(baseUrl, bounds, { zIndex: 0 }).addTo(lm);
 
@@ -2744,7 +2764,6 @@
       });
       const emptyGif = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
-      // Layer 1: Mid-res tile layer (up to z=2 = 1024x1024, stays visible if z=3 edge tiles are missing)
       state.mapLayers.tiles = new CustomTiles('', {
         tileSize: 256,
         minZoom: 0,
@@ -2758,7 +2777,6 @@
         bounds,
       }).addTo(lm);
 
-      // Layer 2: High-res z=3 (2048x2048) native detail layer when zoomed in past z=2.2
       state.mapLayers.hiTiles = new CustomTiles('', {
         tileSize: 256,
         minZoom: 2.2,
@@ -2772,16 +2790,50 @@
         errorTileUrl: emptyGif,
         bounds,
       }).addTo(lm);
+    };
+
+    if (activeBg === 'game8' && g8Url) {
+      const overlay = L.imageOverlay(imgProxy(g8Url), bounds, { zIndex: 2 }).addTo(lm);
+      let retried = false;
+      overlay.on('error', () => {
+        if (!retried) {
+          retried = true;
+          overlay.setUrl(imgProxy(g8Url) + '&retry=1');
+          return;
+        }
+        if (state.mapLayers.hd === overlay) {
+          lm.removeLayer(overlay);
+          state.mapLayers.hd = null;
+          mountGameWithLayers();
+        }
+      });
+      state.mapLayers.hd = overlay;
+    } else if (activeBg === 'hd' && hasHd) {
+      const overlay = L.imageOverlay(`/assets/maps-hd/${mapInfo.id}.webp`, bounds, { zIndex: 2 }).addTo(lm);
+      overlay.on('error', () => {
+        if (state.mapLayers.hd === overlay) {
+          lm.removeLayer(overlay);
+          state.mapLayers.hd = null;
+          mountGameWithLayers();
+        }
+      });
+      state.mapLayers.hd = overlay;
+    } else {
+      mountGameWithLayers();
     }
 
-    lm.fitBounds(bounds);
-    setTimeout(() => {
-      lm.invalidateSize();
+    const fitAndSync = () => {
+      if (box.clientWidth === 0 || box.clientHeight === 0) return;
+      lm.invalidateSize({ animate: false });
+      lm.fitBounds(bounds);
       const sl = document.getElementById('mapZoomSlider');
       const rd = document.getElementById('mapZoomReadout');
       if (sl) sl.value = String(Math.round(lm.getZoom() * 10) / 10);
       if (rd) rd.textContent = Math.round(Math.pow(2, lm.getZoom()) * 100) + '%';
-    }, 60);
+    };
+    fitAndSync();
+    requestAnimationFrame(fitAndSync);
+    setTimeout(fitAndSync, 120);
 
     // Portal Labels
     state.mapLayers.labels.clearLayers();
@@ -3140,6 +3192,23 @@
         if (rd) rd.textContent = Math.round(Math.pow(2, z) * 100) + '%';
       };
       lm.on('zoom zoomend', syncZoom);
+      if (typeof ResizeObserver !== 'undefined') {
+        let wasEmpty = box.clientWidth === 0 || box.clientHeight === 0;
+        const ro = new ResizeObserver(() => {
+          const hasSize = box.clientWidth > 0 && box.clientHeight > 0;
+          if (!hasSize) {
+            wasEmpty = true;
+            return;
+          }
+          lm.invalidateSize({ animate: false });
+          if (wasEmpty) {
+            wasEmpty = false;
+            lm.fitBounds(bounds);
+            syncZoom();
+          }
+        });
+        ro.observe(box);
+      }
       state.g8LeafletMap = lm;
       state.g8Layers.pins = L.layerGroup().addTo(lm);
     }
@@ -3147,15 +3216,27 @@
     const L = window.L;
     const lm = state.g8LeafletMap;
     if (state.g8Layers.img) lm.removeLayer(state.g8Layers.img);
-    state.g8Layers.img = L.imageOverlay(imgProxy(area.imageUrl), bounds, { zIndex: 1 }).addTo(lm);
-    lm.fitBounds(bounds);
-    setTimeout(() => {
-      lm.invalidateSize();
+    const g8Overlay = L.imageOverlay(imgProxy(area.imageUrl), bounds, { zIndex: 1 }).addTo(lm);
+    let g8Retried = false;
+    g8Overlay.on('error', () => {
+      if (!g8Retried) {
+        g8Retried = true;
+        g8Overlay.setUrl(imgProxy(area.imageUrl) + '&retry=1');
+      }
+    });
+    state.g8Layers.img = g8Overlay;
+    const fitG8AndSync = () => {
+      if (box.clientWidth === 0 || box.clientHeight === 0) return;
+      lm.invalidateSize({ animate: false });
+      lm.fitBounds(bounds);
       const sl = document.getElementById('g8ZoomSlider');
       const rd = document.getElementById('g8ZoomReadout');
       if (sl) sl.value = String(Math.round(lm.getZoom() * 10) / 10);
       if (rd) rd.textContent = Math.round(Math.pow(2, lm.getZoom()) * 100) + '%';
-    }, 60);
+    };
+    fitG8AndSync();
+    requestAnimationFrame(fitG8AndSync);
+    setTimeout(fitG8AndSync, 120);
 
     renderGame8Pins();
   }

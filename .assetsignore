@@ -19,3 +19,4 @@ README.md
 __pycache__/
 *.pyc
 .taste-skill/
+.wrangler/

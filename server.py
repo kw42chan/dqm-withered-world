@@ -776,8 +776,10 @@ class DQM4Handler(SimpleHTTPRequestHandler):
 
 def main():
     port = int(os.environ.get("PORT", "8766"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), DQM4Handler)
-    print(f"DQM4 Withered World Traditional Chinese Wiki Server running at http://127.0.0.1:{port}", flush=True)
+    default_host = "0.0.0.0" if os.environ.get("K_SERVICE") else "127.0.0.1"
+    host = os.environ.get("HOST", default_host)
+    server = ThreadingHTTPServer((host, port), DQM4Handler)
+    print(f"DQM4 Withered World Traditional Chinese Wiki Server running at http://{host}:{port}", flush=True)
     server.serve_forever()
 
 

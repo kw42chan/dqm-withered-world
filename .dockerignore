@@ -1,0 +1,9 @@
+.git
+.gitignore
+.taste-skill
+__pycache__
+*.pyc
+cache/images
+cache/pages
+cache/extra
+cache/articles
